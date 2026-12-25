@@ -1,0 +1,26 @@
+import type { QuoteItem } from '../types/app'
+
+export const BUILTIN_QUOTES: QuoteItem[] = [
+  { id: 'q01', text: '不要温和地走进那个良夜。', author: '迪兰·托马斯' },
+  { id: 'q02', text: '人类不能承受太多的真实。', author: 'T.S. 艾略特', source: '四个四重奏' },
+  { id: 'q03', text: '绝望之为虚妄，正与希望相同。', author: '鲁迅', source: '野草·希望' },
+  { id: 'q04', text: '穿过县界长长的隧道，便是雪国。夜空下一片白茫茫。', author: '川端康成', source: '雪国' },
+  { id: 'q05', text: '所有这些时刻都将消逝在时间里，就像雨中的泪水。', author: '银翼杀手', source: 'Blade Runner' },
+  { id: 'q06', text: '不可言说之物，必须保持沉默。', author: '维特根斯坦', source: '逻辑哲学论' },
+  { id: 'q07', text: '人类的悲欢并不相通，我只觉得他们吵闹。', author: '鲁迅', source: '小杂感' },
+  { id: 'q08', text: '悲剧就是将人生的有价值的东西毁灭给人看。', author: '鲁迅', source: '再论雷峰塔的倒掉' },
+  { id: 'q09', text: '死并非生的对立面，而是作为生的一部分永存。', author: '村上春树', source: '挪威的森林' },
+  { id: 'q10', text: '生命是一袭华美的袍，爬满了蚤子。', author: '张爱玲', source: '天才梦' },
+  { id: 'q11', text: '当你凝视深渊时，深渊也在凝视你。', author: '尼采', source: '善恶的彼岸' },
+  { id: 'q12', text: '过去是异乡，他们在那里行事不同。', author: 'L.P. 哈特利', source: '幽会' },
+  { id: 'q13', text: '在隆冬，我终于知道，我身上有一个不可战胜的夏天。', author: '加缪', source: '重返蒂帕萨' },
+  { id: 'q14', text: '一本书应当是劈开我们心中冰封之海的斧头。', author: '卡夫卡', source: '致奥斯卡·波拉克' },
+  { id: 'q15', text: '人是被判处自由的。', author: '萨特', source: '存在主义是一种人道主义' },
+  { id: 'q16', text: '他人即地狱。', author: '萨特', source: '禁闭' },
+  { id: 'q17', text: '宇宙最不可理解之处，在于它是可以理解的。', author: '爱因斯坦' },
+  { id: 'q18', text: '未经审视的人生不值得过。', author: '柏拉图', source: '申辩' },
+  { id: 'q19', text: '一切坚固的东西都烟消云散了。', author: '马克思、恩格斯', source: '共产党宣言' },
+  { id: 'q20', text: '凡是过往，皆为序章。', author: '莎士比亚', source: '暴风雨' },
+  { id: 'q21', text: '我们都生活在阴沟里，但仍有人仰望星空。', author: '王尔德', source: '温德米尔夫人的扇子' },
+  { id: 'q22', text: '语言是存在的家。', author: '海德格尔' },
+]

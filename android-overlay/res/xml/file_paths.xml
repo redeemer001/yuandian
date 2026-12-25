@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-path name="yuandian_downloads" path="Download/原点/" />
+    <external-path name="yuandian_pictures" path="Pictures/原点/" />
+    <external-path name="yuandian_music" path="Music/原点/" />
+    <external-path name="yuandian_movies" path="Movies/原点/" />
+    <cache-path name="my_cache" path="." />
+    <files-path name="my_files" path="." />
+    <external-cache-path name="external_cache" path="." />
+</paths>

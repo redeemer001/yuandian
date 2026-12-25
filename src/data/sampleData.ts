@@ -1,0 +1,175 @@
+import type {
+  ChaoxingData,
+  GitHubRepoItem,
+  NewsItem,
+  TimetableData,
+} from '../types/app'
+
+export const SAMPLE_NEWS: NewsItem[] = [
+  { id: 'sn1', title: '离线示例：当前处于浏览器预览或无网络环境', source: '原点', summary: '安装 APK 后会自动直连 IT之家 / 少数派 / V2EX / Hacker News 实时拉取。' },
+  { id: 'sn2', title: '你可以在「设置 → 媒体源」填入任意自定义 RSS 或 JSON 资讯源', source: '提示' },
+  { id: 'sn3', title: '每日十条早闻支持本地缓存，断网时仍保留最近一次更新内容', source: '说明' },
+]
+
+export const SAMPLE_REPOS: GitHubRepoItem[] = [
+  {
+    id: 'sr1',
+    fullName: 'ionic-team/capacitor',
+    description: '将现代 Web 应用打包为原生 Android / iOS 应用的跨平台运行时。',
+    language: 'TypeScript',
+    stars: 13500,
+    url: 'https://github.com/ionic-team/capacitor',
+  },
+  {
+    id: 'sr2',
+    fullName: 'lucide-icons/lucide',
+    description: '克制、统一、高辨识度的开源矢量图标库。',
+    language: 'TypeScript',
+    stars: 16200,
+    url: 'https://github.com/lucide-icons/lucide',
+  },
+]
+
+export const SAMPLE_TIMETABLE: TimetableData = {
+  isSample: true,
+  termLabel: '示例课表（连接教务后自动覆盖）',
+  updatedAt: Date.now(),
+  courses: [
+    {
+      id: 'sc1',
+      name: '外国文学史',
+      teacher: '示例教师',
+      credits: '3.0',
+      hours: '48',
+      weeks: '1-16',
+      category: '专业必修',
+      exam: '考试',
+      slots: [
+        { weekday: 1, startPeriod: 1, endPeriod: 2, weeks: '1-16', room: '公教楼-204' },
+        { weekday: 4, startPeriod: 3, endPeriod: 4, weeks: '1-16', room: '公教楼-204' },
+      ],
+    },
+    {
+      id: 'sc2',
+      name: '《文心雕龙》导读',
+      teacher: '示例教师',
+      credits: '2.0',
+      hours: '32',
+      weeks: '1-16',
+      category: '专业选修',
+      exam: '考查',
+      slots: [
+        { weekday: 2, startPeriod: 5, endPeriod: 6, weeks: '1-16', room: '文科楼-308' },
+      ],
+    },
+    {
+      id: 'sc3',
+      name: '文学批评与实践',
+      teacher: '示例教师',
+      credits: '2.5',
+      hours: '40',
+      weeks: '1-16',
+      category: '专业必修',
+      exam: '考试',
+      slots: [
+        { weekday: 3, startPeriod: 3, endPeriod: 4, weeks: '1-16', room: '文科楼-412' },
+        { weekday: 5, startPeriod: 1, endPeriod: 2, weeks: '1-16', room: '文科楼-412' },
+      ],
+    },
+  ],
+  exams: [
+    {
+      id: 'se1',
+      name: '外国文学史（示例）',
+      batch: '期末考试',
+      date: '2027-01-08',
+      time: '09:00-11:00',
+      room: '公教楼-105',
+      seat: '23',
+      status: '正常',
+    },
+  ],
+}
+
+export const SAMPLE_CHAOXING: ChaoxingData = {
+  isSample: true,
+  updatedAt: Date.now(),
+  works: [
+    {
+      id: 'sw1',
+      kind: 'work',
+      title: '第七章细读札记（示例作业）',
+      course: '《文心雕龙》导读',
+      status: '待提交',
+      dueText: '还剩 1 天 6 小时',
+      dueAt: Date.now() + 30 * 3600 * 1000,
+      urgent: true,
+    },
+    {
+      id: 'sw2',
+      kind: 'work',
+      title: '现代主义文本分析提纲（示例）',
+      course: '外国文学史',
+      status: '未完成',
+      dueText: '还剩 4 天',
+      dueAt: Date.now() + 4 * 24 * 3600 * 1000,
+      urgent: false,
+    },
+  ],
+  exams: [
+    {
+      id: 'sx1',
+      kind: 'exam',
+      title: '文学批评阶段测验（示例）',
+      course: '文学批评与实践',
+      status: '待考试',
+      dueText: '还剩 6 天',
+      dueAt: Date.now() + 6 * 24 * 3600 * 1000,
+      urgent: false,
+    },
+  ],
+  courses: [
+    {
+      id: 'sp1',
+      key: '外国文学史',
+      name: '外国文学史',
+      teacher: '示例教师',
+      courseId: 'demo1',
+      classId: 'c1',
+      cpi: '',
+      entryUrl: '',
+      percent: 78,
+      completed: 14,
+      total: 18,
+      updatedAt: Date.now(),
+    },
+    {
+      id: 'sp2',
+      key: '文心雕龙导读',
+      name: '《文心雕龙》导读',
+      teacher: '示例教师',
+      courseId: 'demo2',
+      classId: 'c2',
+      cpi: '',
+      entryUrl: '',
+      percent: 92,
+      completed: 11,
+      total: 12,
+      updatedAt: Date.now(),
+    },
+    {
+      id: 'sp3',
+      key: '文学批评与实践',
+      name: '文学批评与实践',
+      teacher: '示例教师',
+      courseId: 'demo3',
+      classId: 'c3',
+      cpi: '',
+      entryUrl: '',
+      percent: 64,
+      completed: 9,
+      total: 14,
+      updatedAt: Date.now(),
+    },
+  ],
+}
