@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen, Compass, SlidersHorizontal, Wrench } from 'lucide-react'
+import { BookOpen, Compass, Gamepad2, SlidersHorizontal, Wrench } from 'lucide-react'
 import { AcademicsView } from './components/AcademicsView'
 import { IgnoreModal } from './components/IgnoreModal'
 import { SettingsView } from './components/SettingsView'
 import { TodayView } from './components/TodayView'
 import { ToolboxView } from './components/ToolboxView'
+import { PuzzleHall } from './games'
 import { BUILTIN_FACTS } from './data/facts'
 import { BUILTIN_QUOTES } from './data/quotes'
 import { syncSystemAppearance, triggerHaptic } from './native/bridge'
@@ -297,6 +298,8 @@ export const App: React.FC = () => {
           />
         )}
 
+        {tab === 'puzzle' && <PuzzleHall />}
+
         {tab === 'settings' && (
           <SettingsView
             settings={settings}
@@ -316,6 +319,7 @@ export const App: React.FC = () => {
           ['today', '今日', Compass],
           ['academics', '课业', BookOpen],
           ['toolbox', '工具箱', Wrench],
+          ['puzzle', '益智', Gamepad2],
           ['settings', '设置', SlidersHorizontal],
         ] as Array<[TabId, string, React.FC<{ size?: number }>]>).map(([id, label, Icon]) => (
           <button

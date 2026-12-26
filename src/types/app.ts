@@ -1,5 +1,5 @@
 export type ThemeMode = 'light' | 'dark' | 'system'
-export type TabId = 'today' | 'academics' | 'toolbox' | 'settings'
+export type TabId = 'today' | 'academics' | 'toolbox' | 'puzzle' | 'settings'
 
 export interface QuoteItem {
   id: string
