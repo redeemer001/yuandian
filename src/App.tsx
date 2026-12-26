@@ -12,7 +12,6 @@ import { syncSystemAppearance, triggerHaptic } from './native/bridge'
 import {
   fetchDailyNews,
   fetchTodayHistory,
-  fetchTrendingRepos,
   getDailyBuiltinFact,
 } from './services/feeds'
 import {
@@ -22,7 +21,6 @@ import {
   loadAcademicPrefs,
   loadCachedHistory,
   loadCachedNews,
-  loadCachedRepos,
   loadChaoxing,
   loadCustomQuotes,
   loadDownloads,
@@ -32,7 +30,6 @@ import {
   saveAcademicPrefs,
   saveCachedHistory,
   saveCachedNews,
-  saveCachedRepos,
   saveChaoxing,
   saveCustomQuotes,
   saveDownloads,
@@ -47,8 +44,8 @@ import type {
   ChaoxingData,
   DownloadRecord,
   FactItem,
-  GitHubRepoItem,
   HistoryEvent,
+  NewsCategory,
   NewsItem,
   QuoteItem,
   TabId,
@@ -66,7 +63,7 @@ export const App: React.FC = () => {
   const [customQuotes, setCustomQuotes] = useState<QuoteItem[]>(() => loadCustomQuotes())
   const [quoteIndex, setQuoteIndex] = useState<number>(() => loadQuoteIdx())
   const [news, setNews] = useState<CachedSection<NewsItem[]> | null>(() => loadCachedNews())
-  const [repos, setRepos] = useState<CachedSection<GitHubRepoItem[]> | null>(() => loadCachedRepos())
+  const [newsCategory, setNewsCategory] = useState<NewsCategory>('general')
   const [history, setHistory] = useState<CachedSection<HistoryEvent[]> | null>(() => loadCachedHistory())
   const [factOffset, setFactOffset] = useState(0)
   const [overrideFact, setOverrideFact] = useState<FactItem | null>(null)
@@ -104,21 +101,24 @@ export const App: React.FC = () => {
     toastTimer.current = window.setTimeout(() => setToast(null), undo ? 4600 : 2800)
   }, [])
 
-  const refreshFeeds = useCallback(async (activeSettings: AppSettings) => {
+  const refreshFeeds = useCallback(async (activeSettings: AppSettings, cat: NewsCategory = newsCategory) => {
     setRefreshing(true)
     try {
-      const [n, r, h] = await Promise.all([
-        fetchDailyNews(activeSettings),
-        fetchTrendingRepos(activeSettings),
+      const [n, h] = await Promise.all([
+        fetchDailyNews(activeSettings, cat),
         fetchTodayHistory(),
       ])
       setNews(n); saveCachedNews(n)
-      setRepos(r); saveCachedRepos(r)
       setHistory(h); saveCachedHistory(h)
     } finally {
       setRefreshing(false)
     }
-  }, [])
+  }, [newsCategory])
+
+  const handleChangeNewsCategory = (cat: NewsCategory) => {
+    setNewsCategory(cat)
+    void refreshFeeds(settings, cat)
+  }
 
   // Auto-fetch once on launch if stale (> 3 hours) or missing
   useEffect(() => {
@@ -233,7 +233,6 @@ export const App: React.FC = () => {
     setPrefs(DEFAULT_PREFS)
     setDownloads([])
     setNews(null)
-    setRepos(null)
     setHistory(null)
     showToast('已清空全部本地数据')
   }
@@ -251,7 +250,8 @@ export const App: React.FC = () => {
             onAddQuote={handleAddQuote}
             onDeleteCustomQuote={handleDeleteCustomQuote}
             news={news}
-            repos={repos}
+            newsCategory={newsCategory}
+            onChangeNewsCategory={handleChangeNewsCategory}
             history={history}
             fact={currentFact}
             onNextFact={(ov) => {
@@ -263,11 +263,6 @@ export const App: React.FC = () => {
             }}
             refreshing={refreshing}
             onRefreshAll={() => void refreshFeeds(settings)}
-            timetable={timetable}
-            chaoxing={chaoxing}
-            prefs={prefs}
-            termStartDate={settings.termStartDate}
-            onGoAcademics={() => setTab('academics')}
             onToast={(m) => showToast(m)}
           />
         )}

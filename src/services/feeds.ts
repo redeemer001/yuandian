@@ -7,6 +7,7 @@ import type {
   FactItem,
   GitHubRepoItem,
   HistoryEvent,
+  NewsCategory,
   NewsItem,
 } from '../types/app'
 import { getMMDD } from '../utils/format'
@@ -96,16 +97,28 @@ function tryParseGenericNewsJson(text: string, sourceLabel: string): NewsItem[] 
   return items
 }
 
-export async function fetchDailyNews(settings: AppSettings): Promise<CachedSection<NewsItem[]>> {
+export async function fetchDailyNews(
+  settings: AppSettings,
+  category: NewsCategory = 'general'
+): Promise<CachedSection<NewsItem[]>> {
   const sources: Array<{ url: string; label: string; kind: 'auto' | 'rss' | 'v2ex' }> = []
-  if (settings.newsFeedUrl.trim()) {
-    sources.push({ url: settings.newsFeedUrl.trim(), label: '自定义源', kind: 'auto' })
+  if (category === 'ai') {
+    sources.push(
+      { url: 'https://www.qbitai.com/feed', label: '量子位 AI', kind: 'rss' },
+      { url: 'https://www.jiqizhixin.com/rss', label: '机器之心', kind: 'rss' },
+      { url: 'https://rsshub.app/arxiv/category/cs.AI', label: 'arXiv AI', kind: 'rss' },
+      { url: 'https://www.ithome.com/rss/', label: 'IT之家', kind: 'rss' }
+    )
+  } else {
+    if (settings.newsFeedUrl.trim()) {
+      sources.push({ url: settings.newsFeedUrl.trim(), label: '自定义源', kind: 'auto' })
+    }
+    sources.push(
+      { url: 'https://www.ithome.com/rss/', label: 'IT之家', kind: 'rss' },
+      { url: 'https://sspai.com/feed', label: '少数派', kind: 'rss' },
+      { url: 'https://www.v2ex.com/api/topics/hot.json', label: 'V2EX 热门', kind: 'v2ex' }
+    )
   }
-  sources.push(
-    { url: 'https://www.ithome.com/rss/', label: 'IT之家', kind: 'rss' },
-    { url: 'https://sspai.com/feed', label: '少数派', kind: 'rss' },
-    { url: 'https://www.v2ex.com/api/topics/hot.json', label: 'V2EX 热门', kind: 'v2ex' }
-  )
 
   for (const src of sources) {
     try {
@@ -120,12 +133,13 @@ export async function fetchDailyNews(settings: AppSettings): Promise<CachedSecti
             title: String(it.title || '').trim(),
             url: String(it.url || ''),
             source: src.label,
+            category,
           })).filter((x) => x.title)
         }
       } else if (src.kind === 'rss' || res.data.trim().startsWith('<')) {
-        items = parseRssOrAtom(res.data, src.label)
+        items = parseRssOrAtom(res.data, src.label).map((x) => ({ ...x, category }))
       } else {
-        items = tryParseGenericNewsJson(res.data, src.label)
+        items = tryParseGenericNewsJson(res.data, src.label).map((x) => ({ ...x, category }))
       }
       if (items.length >= 3) {
         return { items: items.slice(0, 10), updatedAt: Date.now(), sourceLabel: `实时 · ${src.label}` }
@@ -136,7 +150,7 @@ export async function fetchDailyNews(settings: AppSettings): Promise<CachedSecti
   }
 
   return {
-    items: SAMPLE_NEWS,
+    items: SAMPLE_NEWS.map((x) => ({ ...x, category })),
     updatedAt: Date.now(),
     sourceLabel: '离线示例',
     isOfflineFallback: true,

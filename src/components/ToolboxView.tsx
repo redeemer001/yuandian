@@ -39,6 +39,15 @@ const WALLPAPERS: Array<{ id: WallpaperPreset; label: string }> = [
   { id: 'eclipse', label: '月蚀' },
 ]
 
+const REVERSE_ENGINES = [
+  { id: 'google', label: 'Google Lens', buildUrl: (u: string) => u ? `https://lens.google.com/uploadbyurl?url=${encodeURIComponent(u)}` : 'https://lens.google.com/' },
+  { id: 'bing', label: 'Bing 识图', buildUrl: (u: string) => u ? `https://www.bing.com/images/search?view=detailv2&iss=sbi&q=imgurl:${encodeURIComponent(u)}` : 'https://www.bing.com/visualsearch' },
+  { id: 'yandex', label: 'Yandex 识图', buildUrl: (u: string) => u ? `https://yandex.com/images/search?rpt=imageview&url=${encodeURIComponent(u)}` : 'https://yandex.com/images/' },
+  { id: 'tineye', label: 'TinEye', buildUrl: (u: string) => u ? `https://tineye.com/search?url=${encodeURIComponent(u)}` : 'https://tineye.com/' },
+  { id: 'saucenao', label: 'SauceNAO（二次元）', buildUrl: (u: string) => u ? `https://saucenao.com/search.php?url=${encodeURIComponent(u)}` : 'https://saucenao.com/' },
+  { id: 'iqdb', label: 'IQDB（二次元）', buildUrl: (u: string) => u ? `https://iqdb.org/?url=${encodeURIComponent(u)}` : 'https://iqdb.org/' },
+]
+
 export const ToolboxView: React.FC<Props> = ({ settings, dark, downloads, onAddDownload, onToast }) => {
   const [tab, setTab] = useState<'video' | 'music' | 'image'>('video')
 
@@ -235,7 +244,7 @@ export const ToolboxView: React.FC<Props> = ({ settings, dark, downloads, onAddD
           <Music size={13} /> 音乐
         </button>
         <button className={`seg-item${tab === 'image' ? ' active' : ''}`} onClick={() => setTab('image')}>
-          <ImageIcon size={13} /> 图片
+          <ImageIcon size={13} /> 以图搜图
         </button>
       </div>
 
@@ -367,24 +376,35 @@ export const ToolboxView: React.FC<Props> = ({ settings, dark, downloads, onAddD
         </div>
       )}
 
-      {/* ---------- IMAGE ---------- */}
+      {/* ---------- IMAGE (REVERSE SEARCH) ---------- */}
       {tab === 'image' && (
         <div style={{ marginTop: 14 }}>
           <div className="card">
-            <div className="search-bar">
+            <div className="field">
+              <label className="field-label">粘贴图片直链（以图搜图）</label>
               <input
                 className="input"
-                placeholder="搜高清图片（如 night neon、architecture）…"
+                placeholder="https://example.com/photo.jpg（留空则直接打开识图页上传本地图片）"
                 value={imgQuery}
                 onChange={(e) => setImgQuery(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSearchImages()}
               />
-              <button className="pill-btn primary" onClick={handleSearchImages} disabled={searchingImg}>
-                <Search size={14} />
-              </button>
             </div>
-            <div className="field-hint" style={{ marginTop: 8 }}>
-              默认免 Key 直连 Wikimedia Commons；也可在「设置 → 媒体源」填入 Pixabay 或 Unsplash Key 扩展美学图库。
+            <div className="btn-row" style={{ marginTop: 12, flexWrap: 'wrap' }}>
+              {REVERSE_ENGINES.map((eng) => (
+                <button
+                  key={eng.id}
+                  className="pill-btn compact"
+                  onClick={() => {
+                    const url = eng.buildUrl(imgQuery.trim())
+                    window.open(url, '_blank', 'noopener,noreferrer')
+                  }}
+                >
+                  <ExternalLink size={11} /> {eng.label}
+                </button>
+              ))}
+            </div>
+            <div className="field-hint" style={{ marginTop: 10 }}>
+              输入图片 URL 可一键跳转对应引擎反查来源；留空点击可直接打开该引擎的上传识图页面。
             </div>
             <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
               <div className="section-tag" style={{ marginBottom: 8 }}>
@@ -403,20 +423,6 @@ export const ToolboxView: React.FC<Props> = ({ settings, dark, downloads, onAddD
               </div>
             </div>
           </div>
-
-          {imgResults.length > 0 && (
-            <div style={{ marginTop: 12 }}>
-              <div className="section-tag font-mono">来源：{imgSource} · {imgResults.length} 张</div>
-              <div className="img-grid">
-                {imgResults.map((img) => (
-                  <button key={img.id} className="img-tile" onClick={() => setPreviewImg(img)}>
-                    <img src={img.thumbUrl} alt={img.title} loading="lazy" />
-                    <div className="img-tile-meta">{img.title}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       )}
 

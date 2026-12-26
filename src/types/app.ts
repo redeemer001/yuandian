@@ -9,12 +9,15 @@ export interface QuoteItem {
   custom?: boolean
 }
 
+export type NewsCategory = 'general' | 'ai'
+
 export interface NewsItem {
   id: string
   title: string
   summary?: string
   url?: string
   source: string
+  category?: NewsCategory
   publishedAt?: string
 }
 

@@ -1,14 +1,12 @@
 import React, { useState } from 'react'
 import {
   BookOpen,
-  ChevronRight,
   Copy,
   Download,
   ExternalLink,
   Moon,
   Plus,
   RefreshCw,
-  Star,
   Sun,
   Trash2,
   X,
@@ -16,23 +14,14 @@ import {
 import { openExternalSafe, saveDataUrlImage, triggerHaptic } from '../native/bridge'
 import { fetchRandomOnlineFact } from '../services/feeds'
 import type {
-  AcademicPrefs,
   CachedSection,
-  ChaoxingData,
   FactItem,
-  GitHubRepoItem,
   HistoryEvent,
+  NewsCategory,
   NewsItem,
   QuoteItem,
-  TimetableData,
 } from '../types/app'
-import {
-  formatDueShort,
-  formatMastheadDate,
-  formatRelativeTime,
-  getNextClassSummary,
-  isCourseIgnored,
-} from '../utils/format'
+import { formatMastheadDate, formatRelativeTime } from '../utils/format'
 import { renderQuotePosterDataUrl } from '../utils/poster'
 
 interface Props {
@@ -44,17 +33,13 @@ interface Props {
   onAddQuote: (text: string, author: string, source: string) => void
   onDeleteCustomQuote: (id: string) => void
   news: CachedSection<NewsItem[]> | null
-  repos: CachedSection<GitHubRepoItem[]> | null
+  newsCategory: NewsCategory
+  onChangeNewsCategory: (cat: NewsCategory) => void
   history: CachedSection<HistoryEvent[]> | null
   fact: FactItem
   onNextFact: (override?: FactItem) => void
   refreshing: boolean
   onRefreshAll: () => void
-  timetable: TimetableData | null
-  chaoxing: ChaoxingData | null
-  prefs: AcademicPrefs
-  termStartDate: string
-  onGoAcademics: () => void
   onToast: (msg: string) => void
 }
 
@@ -67,17 +52,13 @@ export const TodayView: React.FC<Props> = ({
   onAddQuote,
   onDeleteCustomQuote,
   news,
-  repos,
+  newsCategory,
+  onChangeNewsCategory,
   history,
   fact,
   onNextFact,
   refreshing,
   onRefreshAll,
-  timetable,
-  chaoxing,
-  prefs,
-  termStartDate,
-  onGoAcademics,
   onToast,
 }) => {
   const [addOpen, setAddOpen] = useState(false)
@@ -92,17 +73,6 @@ export const TodayView: React.FC<Props> = ({
     text: '人类不能承受太多的真实。',
     author: 'T.S. 艾略特',
   }
-
-  const nextClass = getNextClassSummary(timetable?.courses || [], termStartDate)
-
-  const upcomingTasks = [...(chaoxing?.works || []), ...(chaoxing?.exams || [])]
-    .filter((t) => !t.done && !prefs.completedTaskIds.includes(t.id))
-    .filter((t) => !prefs.hiddenTaskIds.includes(t.id))
-    .filter((t) => !isCourseIgnored(prefs.ignoredCourses, t.course))
-    .sort((a, b) => (a.dueAt || Number.MAX_SAFE_INTEGER) - (b.dueAt || Number.MAX_SAFE_INTEGER))
-
-  const topDdl = upcomingTasks[0]
-  const hasUrgent = upcomingTasks.some((t) => t.urgent || (t.dueAt && t.dueAt - Date.now() <= 24 * 3600000 && t.dueAt > Date.now()))
 
   const handleCopyQuote = async () => {
     const line = currentQuote.source
@@ -227,36 +197,6 @@ export const TodayView: React.FC<Props> = ({
         </div>
       </article>
 
-      {/* Two-row restrained Academics Summary Strip */}
-      <button className="summary-strip" onClick={onGoAcademics}>
-        <div className="summary-row">
-          <div className="summary-left">
-            <span className="dot" />
-            <span className="summary-label">{nextClass.label}</span>
-            <span className="summary-val">{nextClass.detail}</span>
-          </div>
-          <span className="summary-right font-mono" style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
-            {nextClass.right} <ChevronRight size={12} />
-          </span>
-        </div>
-        <div className="summary-row">
-          <div className="summary-left">
-            <span className={`dot${hasUrgent ? ' urgent' : ''}`} />
-            <span className="summary-label">待办</span>
-            <span className="summary-val">
-              {topDdl
-                ? `${topDdl.title}${upcomingTasks.length > 1 ? `（共 ${upcomingTasks.length} 项）` : ''}`
-                : chaoxing
-                  ? '暂无待提交作业或考试'
-                  : '尚未同步学习通'}
-            </span>
-          </div>
-          <span className="summary-right font-mono">
-            {topDdl ? formatDueShort(topDdl.dueAt, topDdl.dueText) : '查看'}
-          </span>
-        </div>
-      </button>
-
       {/* Daily 10 Briefs */}
       <section className="section">
         <div className="section-header">
@@ -264,6 +204,20 @@ export const TodayView: React.FC<Props> = ({
           <span className="section-tag font-mono">
             {news ? `${news.sourceLabel} · ${formatRelativeTime(news.updatedAt)}` : '加载中'}
           </span>
+        </div>
+        <div className="segmented" style={{ marginBottom: 10 }}>
+          <button
+            className={`seg-item${newsCategory === 'general' ? ' active' : ''}`}
+            onClick={() => onChangeNewsCategory('general')}
+          >
+            综合
+          </button>
+          <button
+            className={`seg-item${newsCategory === 'ai' ? ' active' : ''}`}
+            onClick={() => onChangeNewsCategory('ai')}
+          >
+            AI
+          </button>
         </div>
         <div className="card" style={{ padding: '4px 16px' }}>
           <div className="list-divide">
@@ -316,37 +270,6 @@ export const TodayView: React.FC<Props> = ({
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* GitHub Repos */}
-      <section className="section">
-        <div className="section-header">
-          <span className="section-title">GITHUB 好玩的项目</span>
-          <span className="section-tag font-mono">
-            {repos ? `${repos.sourceLabel}` : '加载中'}
-          </span>
-        </div>
-        <div className="card" style={{ padding: '4px 16px' }}>
-          <div className="list-divide">
-            {(repos?.items || []).map((repo) => (
-              <button
-                key={repo.id}
-                className="repo-item"
-                style={{ width: '100%', textAlign: 'left' }}
-                onClick={() => openExternalSafe(repo.url)}
-              >
-                <div className="repo-head">
-                  <span className="repo-name font-mono">{repo.fullName}</span>
-                  <span className="repo-stars font-mono">
-                    <Star size={11} /> {repo.stars >= 1000 ? `${(repo.stars / 1000).toFixed(1)}k` : repo.stars}
-                  </span>
-                </div>
-                <div className="repo-desc">{repo.description}</div>
-                {repo.language && <div className="repo-lang font-mono">{repo.language}</div>}
-              </button>
-            ))}
           </div>
         </div>
       </section>

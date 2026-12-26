@@ -239,6 +239,7 @@ public class SchoolBrowserPlugin extends Plugin {
                 titleView.setText(title);
                 overlay.setVisibility(View.VISIBLE);
                 overlay.bringToFront();
+                visibleWv.requestFocus();
                 visibleWv.loadUrl(upgraded);
                 main.removeCallbacks(cookieFlushTask);
                 main.postDelayed(cookieFlushTask, 3000);
@@ -263,7 +264,8 @@ public class SchoolBrowserPlugin extends Plugin {
         overlay = new FrameLayout(act);
         overlay.setBackgroundColor(bgColor);
         overlay.setClickable(true);
-        overlay.setFocusable(true);
+        overlay.setFocusable(false);
+        overlay.setFocusableInTouchMode(false);
 
         LinearLayout column = new LinearLayout(act);
         column.setOrientation(LinearLayout.VERTICAL);
@@ -316,6 +318,21 @@ public class SchoolBrowserPlugin extends Plugin {
         progressBar.setVisibility(View.GONE);
 
         visibleWv = new WebView(act);
+        visibleWv.setFocusable(true);
+        visibleWv.setFocusableInTouchMode(true);
+        visibleWv.setOnTouchListener((v, event) -> {
+            switch (event.getAction()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                case android.view.MotionEvent.ACTION_UP:
+                    if (!v.hasFocus()) {
+                        v.requestFocus(View.FOCUS_DOWN);
+                    }
+                    break;
+                default:
+                    break;
+            }
+            return false;
+        });
         configureWebView(visibleWv, false);
         visibleWv.setWebChromeClient(new android.webkit.WebChromeClient() {
             @Override
@@ -370,7 +387,7 @@ public class SchoolBrowserPlugin extends Plugin {
                 | WindowInsetsCompat.Type.ime()
             );
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return WindowInsetsCompat.CONSUMED;
+            return insets;
         });
 
         ViewGroup root = act.findViewById(android.R.id.content);
